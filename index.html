@@ -4,11 +4,12 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   /><title>DocMind · Сравнение документов</title>
-  <link rel="stylesheet" href="src/style.css" /><link
+  <link rel="stylesheet" href="src/style.css?v=offers1" /><link
     rel="stylesheet"
-    href="src/insight.css"
+    href="src/insight.css?v=offers1"
   />
-  <link rel="stylesheet" href="src/questions.css?v=buttons2" />
+  <link rel="stylesheet" href="src/questions.css?v=offers1" />
+  <link rel="stylesheet" href="src/buyer.css?v=offers1" />
   <body>
     <aside>
       <div class="brand">
@@ -71,16 +72,33 @@
             <button data-ask="У кого меньше аванс в рублях?">
               Аванс в рублях
             </button>
+            <button data-ask="Чьё предложение выгоднее?">Что выгоднее?</button>
+            <button data-ask="У кого аванс выше 30%?">Аванс выше 30%</button>
             <button data-ask="С какого момента начинается гарантия?">
               Начало гарантии
             </button>
             <button data-ask="Какой адрес склада?">Адрес склада</button>
           </div>
           <div id="answer" aria-live="polite"></div>
+          <details id="localAi">
+            <summary>Локальный ИИ · пояснить найденные цитаты</summary>
+            <p>
+              Экспериментальный режим Qwen. Первая загрузка с Hugging Face и
+              jsDelivr — около 550 МБ. Обработка в браузере, лучше на
+              компьютере. Модель может ошибаться. Проверяйте вывод по строкам
+              выше.
+            </p>
+            <button type="button" id="startAi">Загрузить модель</button>
+            <button type="button" id="explain" hidden>Объяснить ответ</button>
+            <button type="button" id="stopAi" hidden>Остановить</button>
+            <p role="status" id="aiState"></p>
+            <div id="aiOutput" hidden></div>
+          </details>
         </div>
         <h2 class="compareTitle">Сравнение условий</h2>
         <p id="subtitle"></p>
         <div id="quick"></div>
+        <div id="benefits" hidden></div>
         <div id="insight" hidden></div>
         <form id="search">
           <svg
@@ -123,14 +141,15 @@
     </dialog>
     <div id="notice" role="status" hidden></div>
     <script src="assets/vendor.js" async></script>
-    <script src="src/comparison.js"></script>
-    <script src="src/extract.js"></script>
-    <script src="src/ocr.js"></script>
-    <script src="src/import.js?v=buttons2"></script>
-    <script src="src/insight.js?v=buttons2"></script>
-    <script src="src/questions.js"></script>
-    <script src="src/answers-ui.js"></script>
-    <script src="src/app.js?v=buttons2"></script>
-    <script src="src/export.js?v=buttons2"></script>
+    <script src="src/comparison.js?v=offers1"></script>
+    <script src="src/extract.js?v=offers1"></script>
+    <script src="src/ocr.js?v=offers1"></script>
+    <script src="src/import.js?v=offers1"></script>
+    <script src="src/insight.js?v=offers1"></script>
+    <script src="src/questions.js?v=offers1"></script>
+    <script src="src/assistant.js?v=offers1"></script>
+    <script src="src/answers-ui.js?v=offers1"></script>
+    <script src="src/app.js?v=offers1"></script>
+    <script src="src/export.js?v=offers1"></script>
   </body>
 </html>

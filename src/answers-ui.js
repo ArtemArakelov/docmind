@@ -11,6 +11,7 @@ function refreshQuestions(items) {
     .querySelectorAll("#qa button,#question")
     .forEach((el) => (el.disabled = !items.length));
   if (!changed) return;
+  resetExplanation();
   qaInput.value = "";
   qaAnswer.innerHTML = "";
   if (items.length === 2 && items.every((d) => d.demo)) {
@@ -24,6 +25,7 @@ function refreshQuestions(items) {
 function askDocuments(value) {
   qaInput.value = value;
   const a = answerQuestion(value, qaDocs);
+  resetExplanation(value, a);
   const label = {
     unknown: "Нужна проверка",
     quotes: "Поиск",
@@ -80,7 +82,10 @@ qaForm.onsubmit = (e) => {
   e.preventDefault();
   askDocuments(qaInput.value);
 };
-qaInput.oninput = () => (qaAnswer.innerHTML = "");
+qaInput.oninput = () => {
+  qaAnswer.innerHTML = "";
+  resetExplanation();
+};
 document
   .querySelectorAll("[data-ask]")
   .forEach((btn) => (btn.onclick = () => askDocuments(btn.dataset.ask)));

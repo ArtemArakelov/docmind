@@ -105,6 +105,83 @@ function classifyQuestion(s) {
 }
 const rubles = (n) =>
   new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(n) + " ₽";
+// Match the exact supplier or a common inflected form, including transliterated filenames.
+function partyTokens(s) {
+  const rus = "абвгдежзийклмнопрстуфхцчшщъыьэюя";
+  const latin =
+    "a b v g d e zh z i y k l m n o p r s t u f h ts ch sh sch _ y _ e yu ya".split(
+      " ",
+    );
+  return (
+    norm(s)
+      .replace(/[а-я]/g, (c) => latin[rus.indexOf(c)].replace("_", ""))
+      .match(/[a-z0-9]+/g) || []
+  );
+}
+function partyNames(d) {
+  const names = [
+    d.name
+      .split(" · ")[0]
+      .replace(/^\d+[-_]/, "")
+      .replace(/\.[a-z]+$/i, ""),
+  ];
+  for (const { s } of d.fragments.slice(0, 40)) {
+    const found = s.match(
+      /(?:поставщик|исполнитель|продавец|подрядчик)\s*[:—-]?\s*(?:(?:ООО|АО|ПАО)\s*)?[«"“]([^»"”]{2,60})[»"”]/i,
+    );
+    if (found) names.push(found[1]);
+  }
+  return names.map(partyTokens).filter((words) => words.join("").length >= 3);
+}
+function resolveScope(q, documents) {
+  const tokens = partyTokens(q);
+  const all = documents.map((d, j) => ({ d, j }));
+  const selected = all.filter(({ d }) =>
+    partyNames(d).some((words) =>
+      tokens.some((_, i) =>
+        words.every((word, k) => {
+          const t = tokens[i + k];
+          return (
+            t === word ||
+            (!!t &&
+              word.length >= 3 &&
+              ["a", "u", "e", "om", "ya", "y", "i", "oy"].some(
+                (end) =>
+                  t === word + end ||
+                  (/[ay]$/.test(word) && t === word.slice(0, -1) + end),
+              ))
+          );
+        }),
+      ),
+    ),
+  );
+  if (selected.length) return selected;
+  if (
+    /(?:^|\s)у\s+(?!(?:кого|какого|какой|каких|каких-либо|поставщиков|обоих|всех|них|нас|кого-то)(?:\s|[?.,!]|$))[а-яa-z«"]|(?:компании|поставщика|фирмы)\s+[«"]/i.test(
+      q,
+    )
+  )
+    return [];
+  return all;
+}
+function threshold(q) {
+  const match = q.match(
+    /(не выше|не ниже|не более|не менее|не больше|не меньше|выше|ниже|более|менее|больше|меньше|свыше|превышает|равен|от|до|>=|<=|>|<|=|≥|≤)\s*(\d+(?:[.,]\d+)?)\s*(%|процент[а-я]*)/,
+  );
+  if (!match) return null;
+  const v = Number(match[2].replace(",", "."));
+  const op = match[1];
+  const test = ["не выше", "не больше", "не более", "<=", "≤"].includes(op)
+    ? (x) => x <= v
+    : ["не ниже", "не меньше", "не менее", "от", ">=", "≥"].includes(op)
+      ? (x) => x >= v
+      : ["выше", "более", "больше", "свыше", "превышает", ">"].includes(op)
+        ? (x) => x > v
+        : ["равен", "="].includes(op)
+          ? (x) => x === v
+          : (x) => x < v;
+  return { label: match[0], test };
+}
 function answerQuestion(question, documents) {
   const q = norm(question);
   const unknown = (
@@ -113,15 +190,39 @@ function answerQuestion(question, documents) {
   ) => ({ status: "unknown", title: "Недостаточно данных", reason, rows });
   if (!q || !documents.length)
     return unknown("Добавьте документы и задайте вопрос.");
-  const scopes = documents.map((d, j) => ({ d, j })),
-    specific = scopes.filter(({ d }) => {
-      const name = norm(d.name)
-        .split(" · ")[0]
-        .replace(/^\d+-/, "")
-        .replace(/\.[a-z]+$/, "");
-      return name.length >= 3 && q.includes(name);
-    });
-  const selected = specific.length ? specific : scopes;
+  const selected = resolveScope(q, documents);
+  if (!selected.length)
+    return unknown(
+      "Не удалось определить поставщика. Укажите название из документа или имя файла.",
+    );
+  if (/выгодн|лучше|лучший|предпочтительн|кого выбрать/.test(q)) {
+    const metrics = offerMetrics(compareFields(selected.map((x) => x.d)));
+    if (!metrics.length)
+      return unknown(
+        "Нужны хотя бы два предложения с сопоставимыми условиями.",
+      );
+    return {
+      status: "evidence",
+      title: "Сравнение для покупателя",
+      reason:
+        "Цена, аванс, поставка и гарантия сравниваются отдельно. Проверьте комплектность и условия по цитатам.",
+      rows: selected.map(({ d, j }, idx) => {
+        const wins = metrics.filter((m) => !m.tie && m.winners.includes(idx));
+        return {
+          j,
+          name: d.name,
+          text:
+            wins.map((m) => m.label + " · " + m.values[idx]).join(" / ") ||
+            "Нет преимущества по сопоставимым полям",
+          refs: metrics.flatMap((m) =>
+            d.values[fields.findIndex(([title]) => title === m.title)].map(
+              (h) => ({ ...h, label: d.fragments[h.i].label }),
+            ),
+          ),
+        };
+      }),
+    };
+  }
   const kind = classifyQuestion(q);
   const index = [
     "price",
@@ -180,7 +281,11 @@ function answerQuestion(question, documents) {
     return unknown(
       "В запросе несколько условий. Задайте их по отдельности, чтобы проверить источники каждого значения.",
     );
+  const limit = kind === "advance" && threshold(q);
+  if (limit && (q.match(/\d+(?:[.,]\d+)?/g) || []).length !== 1)
+    return unknown("Укажите один процентный порог за раз.");
   if (
+    !limit &&
     /(?:более|менее|свыше|ниже|выше|от |до |больше|меньше)\s*\d|(?:\d+|два|тр[ие])\s*(?:дн|лет|год|месяц|%)/.test(
       q,
     )
@@ -188,7 +293,8 @@ function answerQuestion(question, documents) {
     return unknown(
       "Для такого условия нужен отдельный расчёт. Проверьте формулировку по источнику.",
     );
-  const needMoney = kind === "advance" && !/процент|дол[яю]|ставк|%/.test(q);
+  const needMoney =
+    kind === "advance" && !limit && !/процент|дол[яю]|ставк|%/.test(q);
   const target = fields[index][0];
   const rows = selected.map(({ d, j }) => {
     const hits = d.values[index];
@@ -201,35 +307,51 @@ function answerQuestion(question, documents) {
     if (
       !one(hits, target) ||
       hits.some((h) => h.review) ||
-      (needMoney && !one(prices, "Сумма"))
+      (needMoney && (!one(prices, "Сумма") || prices.some((v) => v.review)))
     )
       return { ...row, text: "Требуется сверка" };
     const h = hits[0];
-    if (!needMoney) return { ...row, text: displayValue(h), ok: true };
+    if (!needMoney)
+      return { ...row, text: displayValue(h), ok: true, rate: h.rate };
     const price = prices[0];
-    const n = Number(
-      price.value
-        .replace(/\s/g, "")
-        .replace(",", ".")
-        .replace(/(?:₽|руб(?:лей|ля)?|rub)$/i, ""),
-    );
-    const pct = Number(h.value.replace("%", "").trim().replace(",", "."));
-    if (
-      !(n > 0 && Number.isFinite(n) && pct >= 0 && pct <= 100) ||
-      /не менее|не более|отдельн|этап|транш|не предусмотр|за единиц|возможно|частями|остатка|доставки|монтажа|по согласован/i.test(
-        price.quote + " " + h.quote,
-      )
-    )
-      return { ...row, text: "Проверьте базу расчёта" };
-    const amount = Math.round(n * pct) / 100;
+    const cents = advanceCents(price, h);
+    if (cents === null) return { ...row, text: "Проверьте базу расчёта" };
+    const amount = cents / 100;
     return {
       ...row,
       ok: true,
       amount,
       text: rubles(amount),
-      formula: rubles(n) + " × " + h.value,
+      formula: rubles(moneyParts(price.value).cents / 100) + " × " + h.value,
     };
   });
+  if (limit) {
+    const good = rows.filter((r) => r.ok && limit.test(r.rate));
+    const check = rows.filter((r) => !r.ok);
+    if (check.length === rows.length)
+      return unknown(
+        "Не удалось однозначно определить проценты аванса.",
+        check,
+      );
+    return {
+      status: "evidence",
+      title:
+        "Аванс " +
+        limit.label +
+        " · найдено " +
+        good.length +
+        " из " +
+        rows.length,
+      reason:
+        (good.length
+          ? good.map((r) => r.name).join(", ")
+          : "Среди проверенных условий совпадений нет.") +
+        (check.length
+          ? " Требуют проверки — " + check.map((r) => r.name).join(", ")
+          : ""),
+      rows: good,
+    };
+  }
   if (rows.some((r) => !r.ok))
     return unknown(
       "Не все значения однозначны. Проверьте отмеченные документы перед сравнением.",

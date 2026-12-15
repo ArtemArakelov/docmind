@@ -90,6 +90,43 @@ function render() {
     different = data.filter((r) => r.changed && !r.review).length,
     attention = data.filter((r) => r.review).length;
   renderInsight(data);
+  const metrics = offerMetrics(data);
+  const overview = $("benefits");
+  overview.hidden = !metrics.length || mode === "matches" || mode === "review";
+  overview.innerHTML =
+    '<div class="buyerTitle">Выгода для покупателя</div><div class="benefitList">' +
+    metrics
+      .map((m, i) => {
+        const names = m.winners.map((j) => docs[j].name).join(", ");
+        const difference = m.tie
+          ? "Одинаково"
+          : docs.length === 2
+            ? "На " + m.delta
+            : "Разброс · " + m.delta;
+        return (
+          '<button data-metric="' +
+          i +
+          '"><small>' +
+          esc(m.label) +
+          "</small><strong>" +
+          esc(m.tie ? m.values[0] : names) +
+          "</strong><span>" +
+          esc(difference) +
+          "</span></button>"
+        );
+      })
+      .join("") +
+    "</div><small>Сравниваем только сопоставимые показатели. Аванс рассчитан от полной цены. Нажмите на показатель для проверки.</small>";
+  overview.querySelectorAll("button").forEach(
+    (btn) =>
+      (btn.onclick = () => {
+        const m = metrics[Number(btn.dataset.metric)];
+        if (m.title === "Аванс") {
+          askDocuments("У кого меньше аванс в рублях?");
+          $("qa").scrollIntoView({ block: "start" });
+        } else compare(data.find((r) => r.title === m.title));
+      }),
+  );
   $("subtitle").textContent = docs.length
     ? (docs.every((d) => d.demo) ? "Учебный пример. " : "") +
       "Откройте значение для проверки источника или сравните цитаты по одному условию."
@@ -193,8 +230,6 @@ function render() {
                             v.i +
                             '" data-end="' +
                             v.end +
-                            '" data-end="' +
-                            v.end +
                             '">' +
                             esc(displayValue(v)) +
                             "<small>" +
@@ -226,8 +261,20 @@ function render() {
       " ↗</button>" +
       (set[i].diff ? '<span class="flag">' + set[i].reason + "</span>" : "");
     first.querySelector("button").onclick = () => compare(set[i]);
-    for (let n = 1; n < row.cells.length; n++)
+    const metric = metrics.find((m) => m.title === set[i].title);
+    for (let n = 1; n < row.cells.length; n++) {
       row.cells[n].dataset.name = docs[n - 1].name;
+      if (metric && !metric.tie && metric.winners.includes(n - 1))
+        row.cells[n].insertAdjacentHTML(
+          "beforeend",
+          '<span class="better">' +
+            esc(
+              metric.label +
+                (metric.title === "Аванс" ? " · " + metric.values[n - 1] : ""),
+            ) +
+            "</span>",
+        );
+    }
   }
 }
 function compare(r) {

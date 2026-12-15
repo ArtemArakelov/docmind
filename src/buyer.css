@@ -1,0 +1,100 @@
+#benefits {
+  background: white;
+  border: 1px solid #d5e5de;
+  border-radius: 16px;
+  margin: 16px 0;
+  padding: 16px 18px;
+}
+.buyerTitle {
+  font-weight: 650;
+  font-size: 17px;
+}
+.benefitList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.benefitList button {
+  padding: 14px;
+  background: #f2f8f5;
+  text-align: left;
+  color: #164e41;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.benefitList button:hover {
+  border-color: #42977f;
+  background: #e6f4ef;
+}
+.benefitList strong {
+  display: block;
+  color: #112e2b;
+  font-size: 16px;
+  margin: 6px 0;
+}
+.benefitList span {
+  color: #086654;
+  font-weight: 600;
+}
+#benefits small {
+  color: #506c62;
+  font-size: 13px;
+  font-weight: 400;
+}
+.better {
+  display: inline-block;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #daf4e6;
+  color: #086654;
+  font-weight: 600;
+  margin: 6px;
+}
+#localAi {
+  margin: 14px 0 0;
+  padding: 12px 16px;
+  border: 1px solid #d4dfd9;
+  border-radius: 12px;
+  background: white;
+}
+#localAi summary {
+  cursor: pointer;
+  color: #285d50;
+  font-weight: 600;
+  font-size: 14px;
+}
+#localAi p {
+  font-size: 14px;
+}
+#localAi button {
+  margin: 6px 6px 4px 0;
+}
+#startAi,
+#explain {
+  color: white;
+  background: #086654;
+}
+#aiOutput {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 12px;
+  line-height: 1.5;
+  border-left: 3px solid #086654;
+  background: #ecf6f1;
+}
+@media (max-width: 520px) {
+  .benefitList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .benefitList strong {
+    font-size: 14px;
+  }
+  .benefitList button {
+    padding: 9px;
+  }
+  #benefits {
+    padding: 12px;
+  }
+}

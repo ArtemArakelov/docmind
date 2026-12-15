@@ -53,6 +53,33 @@ $("export").onclick = async () => {
         }
       });
     }
+    const metrics = offerMetrics(summary());
+    if (metrics.length && mode === "all") {
+      const sheet = wb.addWorksheet("Для покупателя");
+      sheet.addRow([
+        "Показатель",
+        ...docs.map((d) => d.name),
+        "Преимущество",
+        "Разброс",
+      ]);
+      for (const m of metrics)
+        sheet.addRow([
+          m.label,
+          ...m.values,
+          m.tie ? "Одинаково" : m.winners.map((j) => docs[j].name).join(", "),
+          m.delta,
+        ]);
+      sheet.addRow([
+        "Аванс от полной суммы договора. Условия и комплектность проверьте отдельно.",
+      ]);
+      sheet.mergeCells(sheet.rowCount, 1, sheet.rowCount, docs.length + 3);
+      sheet.columns.forEach((c) => (c.width = 32));
+      sheet.eachRow((row, i) => {
+        row.height = 42;
+        row.alignment = { wrapText: true, vertical: "middle" };
+        if (i === 1) row.font = { bold: true, color: { argb: "FF086654" } };
+      });
+    }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()]));
     a.download = "DocMind.xlsx";
