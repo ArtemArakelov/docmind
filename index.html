@@ -8,7 +8,7 @@
     rel="stylesheet"
     href="src/insight.css"
   />
-  <link rel="stylesheet" href="src/questions.css" />
+  <link rel="stylesheet" href="src/questions.css?v=buttons2" />
   <body>
     <aside>
       <div class="brand">
@@ -43,7 +43,7 @@
       <div id="list"></div>
       <div class="bottom">
         <button id="empty">Очистить список</button
-        ><button id="demo">Загрузить пример</button
+        ><button id="demo">Пример с авансом</button
         ><button id="edge">Пример с гарантией</button>
         <p>Обработка на устройстве<br />Данные до закрытия вкладки</p>
       </div>
@@ -121,15 +121,16 @@
       </div>
       <div id="body"></div>
     </dialog>
-    <script src="assets/vendor.js"></script>
+    <div id="notice" role="status" hidden></div>
+    <script src="assets/vendor.js" async></script>
     <script src="src/comparison.js"></script>
     <script src="src/extract.js"></script>
     <script src="src/ocr.js"></script>
-    <script src="src/import.js"></script>
-    <script src="src/insight.js"></script>
+    <script src="src/import.js?v=buttons2"></script>
+    <script src="src/insight.js?v=buttons2"></script>
     <script src="src/questions.js"></script>
     <script src="src/answers-ui.js"></script>
-    <script src="src/app.js"></script>
-    <script src="src/export.js"></script>
+    <script src="src/app.js?v=buttons2"></script>
+    <script src="src/export.js?v=buttons2"></script>
   </body>
 </html>

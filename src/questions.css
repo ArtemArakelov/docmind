@@ -143,3 +143,53 @@ main section {
     margin-top: 0;
   }
 }
+#qa,
+#insight {
+  scroll-margin-top: 20px;
+}
+.bottom button[aria-pressed="true"] {
+  background: #235247;
+  border-color: #81cfb3;
+  color: #fff;
+}
+.bottom button[aria-pressed="true"]::before {
+  content: "✓ ";
+}
+#notice {
+  position: fixed;
+  z-index: 20;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #103d34;
+  color: white;
+  border: 1px solid #73bda5;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px #142e2b30;
+  padding: 12px 18px;
+  width: max-content;
+  max-width: 90vw;
+  pointer-events: none;
+}
+.decision {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 18px;
+}
+#replaceDocs {
+  background: #086654;
+  color: #fff;
+}
+@media (min-width: 851px) {
+  aside {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow-y: auto;
+  }
+  #list {
+    overflow-y: auto;
+    min-height: 75px;
+  }
+}

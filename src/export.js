@@ -1,5 +1,6 @@
 $("export").onclick = async () => {
   try {
+    await ensureVendor();
     const wb = new ExcelJS.Workbook(),
       ws = wb.addWorksheet("Условия"),
       src = wb.addWorksheet("Цитаты");
@@ -59,5 +60,6 @@ $("export").onclick = async () => {
     setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   } catch (e) {
     message(e.message);
+    notifyUser(e.message);
   }
 };

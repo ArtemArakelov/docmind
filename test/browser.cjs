@@ -62,6 +62,31 @@ const Excel = require("exceljs");
     assert.match(wb.worksheets[0].getCell("C2").text, /отгрузки/);
     assert.equal(wb.worksheets[0].getCell("E2").text, "Нет значения");
     assert.equal(wb.worksheets[1].rowCount, 3);
+    await p.click("#empty");
+    await p.click("#stay");
+    assert.equal(await p.locator(".doc").count(), 3);
+    await p.click("#edge");
+    await p.click("#replaceDocs");
+    for (const width of [390, 1200]) {
+      await p.setViewportSize({ width, height: 650 });
+      for (const [id, target] of [
+        ["demo", "#answer h2"],
+        ["edge", ".evidenceGrid mark"],
+        ["demo", "#answer h2"],
+      ]) {
+        await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+        await p.click("#" + id);
+        const box = await p.locator(target).first().boundingBox();
+        assert.ok(
+          box && box.y >= 0 && box.y + box.height < 650,
+          id + " result off screen",
+        );
+        assert.equal(await p.getAttribute("#" + id, "aria-pressed"), "true");
+        assert.ok(await p.isVisible("#notice"));
+      }
+      await p.click("#empty");
+      assert.equal(await p.locator(".doc").count(), 0);
+    }
     assert.deepEqual(errors, []);
     console.log("Browser checks passed");
   } finally {

@@ -1,13 +1,47 @@
 // The demo, text comparison and spreadsheet export need no PDF or OCR binaries.
 let resourcesReady;
+async function ensureVendor() {
+  if (
+    typeof ExcelJS !== "undefined" &&
+    typeof JSZip !== "undefined" &&
+    typeof Tesseract !== "undefined"
+  )
+    return;
+  const vendor = document.querySelector('script[src="assets/vendor.js"]');
+  if (!vendor) throw Error("Не найдены библиотеки. Обновите страницу.");
+  notifyUser("Загружаем модули для работы с файлами…");
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(failed, 15000);
+    function failed() {
+      clearTimeout(timer);
+      reject(
+        Error("Модули не загрузились. Обновите страницу и повторите попытку."),
+      );
+    }
+    vendor.addEventListener(
+      "load",
+      () => {
+        clearTimeout(timer);
+        resolve();
+      },
+      { once: true },
+    );
+    vendor.addEventListener("error", failed, { once: true });
+  });
+}
 function loadResources() {
   if (resourcesReady) return resourcesReady;
   message("Загружаем модули для PDF и распознавания…");
   resourcesReady = new Promise((resolve, reject) => {
     const tag = document.createElement("script");
     tag.src = "assets/resources.js";
-    tag.onload = resolve;
-    tag.onerror = () => {
+    const timer = setTimeout(failed, 60000);
+    tag.onload = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    function failed() {
+      clearTimeout(timer);
       resourcesReady = null;
       tag.remove();
       reject(
@@ -15,7 +49,8 @@ function loadResources() {
           "Не удалось загрузить модули. Проверьте соединение или распакуйте весь архив приложения.",
         ),
       );
-    };
+    }
+    tag.onerror = failed;
     document.head.appendChild(tag);
   });
   return resourcesReady;
@@ -65,6 +100,7 @@ async function readFile(file) {
     throw Error("Размер файла превышает 35 МБ.");
   const data = await file.arrayBuffer(),
     n = file.name;
+  if (!/\.(csv|txt)$/i.test(n)) await ensureVendor();
   if (/\.(pdf|jpg|jpeg|webp|png)$/i.test(n)) await loadResources();
   if (/\.pdf$/i.test(n)) return pdfPages(data);
   if (/\.(jpg|jpeg|webp|png)$/i.test(n))
@@ -124,6 +160,8 @@ async function load(files) {
     message(failures.join("\n"));
     loading = false;
     for (const id of ["empty", "paste", "demo", "edge"]) $(id).disabled = false;
+    $("empty").disabled = !docs.length;
+    if (failures.length) $("progress").scrollIntoView({ block: "center" });
     $("add").disabled = false;
   }
 }

@@ -70,13 +70,7 @@ function renderInsight(rows) {
         "</div>");
   $("evidence").onclick = () => compare(target);
 }
-document.getElementById("edge").onclick = () => {
-  if (
-    loading ||
-    (docs.some((d) => !d.demo) &&
-      !confirm("Заменить документы учебным примером?"))
-  )
-    return;
+function warrantyExample() {
   docs = ["приёмки", "отгрузки"].map((start, i) =>
     documentData(
       "Атлас · редакция " + (i + 1),
@@ -96,4 +90,4 @@ document.getElementById("edge").onclick = () => {
   $("q").value = "";
   $("progress").hidden = true;
   render();
-};
+}

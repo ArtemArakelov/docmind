@@ -64,6 +64,11 @@ function searchHits() {
 }
 function render() {
   refreshQuestions(docs);
+  const demoMode = docs.length === 2 && docs.every((d) => d.demo);
+  const warranty = demoMode && docs[0].name.includes("Атлас");
+  $("demo").setAttribute("aria-pressed", String(demoMode && !warranty));
+  $("edge").setAttribute("aria-pressed", String(warranty));
+  $("empty").disabled = loading || !docs.length;
   $("list").innerHTML = docs
     .map(
       (d, i) =>
@@ -332,23 +337,54 @@ document.addEventListener("click", (e) => {
   }
 });
 $("close").onclick = () => $("modal").close();
-$("demo").onclick = () => {
-  if (
-    !loading &&
-    (!docs.length ||
-      docs.every((d) => d.demo) ||
-      confirm("Заменить документы учебным примером?"))
-  )
-    example();
-};
-$("empty").onclick = () => {
-  if (!loading && confirm("Убрать все документы из вкладки?")) {
-    docs = [];
-    mode = "all";
-    message("");
-    render();
+let noticeTimer;
+function notifyUser(text) {
+  const note = $("notice");
+  clearTimeout(noticeTimer);
+  note.textContent = text;
+  note.hidden = false;
+  noticeTimer = setTimeout(() => (note.hidden = true), 2600);
+}
+function switchSet(next) {
+  if (loading) return;
+  function applySet() {
+    if (loading) return;
+    if (next) {
+      next();
+      const edge = next === warrantyExample;
+      const target = $(edge ? "insight" : "qa");
+      target.scrollIntoView({ block: "start", behavior: "instant" });
+      notifyUser(
+        edge
+          ? "Открыт пример с гарантией · 2 договора"
+          : "Открыт пример с авансом · 2 договора",
+      );
+    } else {
+      docs = [];
+      mode = "all";
+      $("q").value = "";
+      message("");
+      render();
+      window.scrollTo(0, 0);
+      notifyUser("Список очищен. Добавьте файлы или выберите пример.");
+    }
   }
-};
+  if (!docs.some((d) => !d.demo)) return applySet();
+  openDialog(
+    next ? "Открыть пример?" : "Очистить список?",
+    '<p>Загруженные документы будут убраны из вкладки. Исходные файлы останутся на устройстве.</p><div class="decision"><button id="stay">Отмена</button><button id="replaceDocs">' +
+      (next ? "Открыть пример" : "Очистить") +
+      "</button></div>",
+  );
+  $("stay").onclick = () => $("modal").close();
+  $("replaceDocs").onclick = () => {
+    $("modal").close();
+    applySet();
+  };
+}
+$("demo").onclick = () => switchSet(example);
+$("edge").onclick = () => switchSet(warrantyExample);
+$("empty").onclick = () => switchSet(null);
 for (const m of ["all", "diff", "review", "matches"])
   $(m).onclick = () => {
     mode = m;
