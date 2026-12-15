@@ -1,0 +1,2 @@
+assets/*.js -text linguist-vendored
+*.js text eol=lf

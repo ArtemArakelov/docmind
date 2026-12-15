@@ -1,0 +1,94 @@
+#insight {
+  background: white;
+  border: 1px solid #cddfd8;
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin: 12px 0;
+}
+.insightHeader,
+.periods {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.insightHeader {
+  justify-content: space-between;
+  font-size: 17px;
+}
+.insightHeader button {
+  font-size: 14px;
+  padding: 7px 12px;
+  color: #086654;
+  border: 1px solid #b1dbce;
+}
+.periods {
+  margin-top: 7px;
+  color: #566b64;
+  font-size: 14px;
+  gap: 8px 26px;
+}
+.periods b {
+  color: #134b3e;
+}
+.evidenceGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.evidenceGrid div {
+  background: #f4f8f6;
+  padding: 14px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.evidenceGrid b {
+  font-size: 13px;
+  color: #42635b;
+}
+.evidenceGrid button {
+  text-align: left;
+  display: block;
+  padding: 6px 0;
+  line-height: 1.55;
+  border: none;
+  background: none;
+  overflow-wrap: anywhere;
+}
+.evidenceGrid button:hover {
+  text-decoration: underline;
+}
+#review {
+  color: #8e500e;
+}
+nav {
+  flex-wrap: wrap;
+}
+#result td button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.sources article,
+.periods span,
+dialog p,
+.hit {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 850px) {
+  .evidenceGrid {
+    grid-template-columns: 1fr;
+  }
+  #insight {
+    padding: 12px;
+  }
+  .insightHeader {
+    font-size: 16px;
+  }
+  .bottom button {
+    padding: 8px 10px;
+  }
+  .brand {
+    grid-column: span 2;
+  }
+}
