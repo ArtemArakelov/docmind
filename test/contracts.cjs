@@ -44,6 +44,7 @@ const fs = require("node:fs"),
       return p.innerText("#answer");
     }
     await upload(1, 2);
+    assert.match(await ask("где больше денег"), /480\s000.*Atlas/);
     assert.equal(await p.locator(".better").count(), 3);
     assert.match(await p.innerText("#benefits"), /90\s000/);
     const answer = await ask("Какой аванс у Ритма?");

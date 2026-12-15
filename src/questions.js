@@ -223,7 +223,10 @@ function answerQuestion(question, documents) {
       }),
     };
   }
-  const kind = classifyQuestion(q);
+  const rankPrice =
+    !/аванс|предоплат|заранее|вперед|начал|взнос|штраф|пен[ия]|неустойк|ндс|прибыл|заработ|эконом|остаток|скидк|процент|%/.test(q) &&
+    /дороже|дешевле|(?:больше|меньше|выше|ниже) (?:всего )?(?:денег|сумма|цена|стоимость)|(?:денег|сумма|цена|стоимость)(?: договора| контракта)? (?:больше|меньше|выше|ниже)|(?:максимальная|минимальная|самая большая|самая маленькая) (?:сумма|цена|стоимость)/.test(q);
+  const kind = rankPrice ? "price" : classifyQuestion(q);
   const index = [
     "price",
     "advance",
@@ -357,6 +360,29 @@ function answerQuestion(question, documents) {
       "Не все значения однозначны. Проверьте отмеченные документы перед сравнением.",
       rows,
     );
+  if (rankPrice) {
+    if (rows.length < 2)
+      return unknown("Для сравнения сумм нужны хотя бы два договора.", rows);
+    const amounts = selected.map(({ d }) => moneyParts(d.values[0][0].value));
+    if (amounts.some((m) => !m || m.currency !== amounts[0].currency))
+      return unknown("Для сравнения нужны суммы в одной валюте.", rows);
+    const cents = amounts.map((m) => m.cents);
+    const low = Math.min(...cents), high = Math.max(...cents);
+    const smaller = /меньше|дешевле|ниже|минимальная|самая маленькая/.test(q);
+    const best = smaller ? low : high;
+    const names = rows.filter((_, i) => cents[i] === best).map((r) => r.name);
+    const format = (n) => (n / 100).toLocaleString("ru-RU") + " " +
+      (amounts[0].currency === "rub" ? "₽" : amounts[0].currency.toUpperCase());
+    return {
+      status: "calculation",
+      title: low === high ? "Суммы договоров совпадают — " + format(low)
+        : (smaller ? "Наименьшая" : "Наибольшая") + " сумма договора — " +
+          format(best) + " (" + names.join(", ") + ")",
+      reason: low === high ? "Сравниваем полную стоимость договоров."
+        : "Разница между максимальной и минимальной суммой — " + format(high - low) + ".",
+      rows,
+    };
+  }
   if (needMoney) {
     const ordered = [...rows].sort((a, b) => a.amount - b.amount);
     const low = ordered[0],

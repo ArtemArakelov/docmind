@@ -30,6 +30,23 @@ const pair = ["01-Atlas.pdf", "02-Ritm.pdf"].map((n, i) =>
   ),
 );
 const row = (docs, t) => compareFields(docs).find((r) => r.title === t);
+test("Разговорное сравнение сумм с цитатами", () => {
+  for (const q of ["где больше денег", "У кого денег больше?", "Где дороже?", "Где сумма выше?"]) {
+    const a = answerQuestion(q, pair);
+    assert.match(a.title, /480\s000.*Atlas/);
+    assert.match(a.reason, /15\s000/);
+    assert.ok(a.rows.every(r => r.refs.length));
+  }
+  assert.match(answerQuestion("где меньше денег", pair).title, /465\s000.*Ritm/);
+  assert.match(answerQuestion("где больше денег на аванс", pair).rows[1].text, /186\s000/);
+});
+test("Одинаковые цены, неполные данные и разные валюты", () => {
+  const ask = docs => answerQuestion("где больше денег", docs);
+  assert.match(ask(fixture.slice(0, 2)).title, /совпадают/);
+  assert.match(ask(fixture).title, /108\s000,5.*Bereg/);
+  for (const docs of [[pair[0]], [...pair, make("Аванс 20%")], [...pair, make("Сумма 100000 USD")]])
+    assert.equal(ask(docs).status, "unknown");
+});
 for (const term of [
   "Аванс от 20% до 40%",
   "Аванс 20–40%",
