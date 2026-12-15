@@ -35,10 +35,13 @@ const values = {
   RUS: b64("@tesseract.js-data/rus/4.0.0_best_int/rus.traineddata.gz"),
   ENG: b64("@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz"),
 };
-fs.writeFileSync(
-  "assets/resources.js",
-  "const DocResources=" + JSON.stringify(values) + ";",
-);
+function split(values){
+ const {PDF,WORKER,...ocr}=values;
+ for(const [name,items] of Object.entries({pdf:{PDF,WORKER},resources:ocr})){
+ fs.writeFileSync("assets/"+name+".js","Object.assign(DocResources,"+JSON.stringify(items)+");")
+ }
+}
+split(values);
 const license =
   ["exceljs", "pdfjs-dist", "tesseract.js-core", "tesseract.js"]
     .map((x) => x + "\n" + read(p + x + "/LICENSE"))

@@ -1,5 +1,5 @@
 // The demo, text comparison and spreadsheet export need no PDF or OCR binaries.
-let resourcesReady;
+const DocResources = {}, resourcesReady = {};
 async function ensureVendor() {
   if (
     typeof ExcelJS !== "undefined" &&
@@ -11,7 +11,7 @@ async function ensureVendor() {
   if (!vendor) throw Error("Не найдены библиотеки. Обновите страницу.");
   notifyUser("Загружаем модули для работы с файлами…");
   await new Promise((resolve, reject) => {
-    const timer = setTimeout(failed, 15000);
+    const timer = setTimeout(failed, 120000);
     function failed() {
       clearTimeout(timer);
       reject(
@@ -29,20 +29,21 @@ async function ensureVendor() {
     vendor.addEventListener("error", failed, { once: true });
   });
 }
-function loadResources() {
-  if (resourcesReady) return resourcesReady;
-  message("Загружаем модули для PDF и распознавания…");
-  resourcesReady = new Promise((resolve, reject) => {
+function loadResources(kind) {
+  if (kind === "pdf" ? DocResources.PDF : DocResources.OCRJS) return;
+  if (resourcesReady[kind]) return resourcesReady[kind];
+  message(kind === "pdf" ? "Загружаем модуль PDF…" : "Загружаем модуль распознавания сканов…");
+  resourcesReady[kind] = new Promise((resolve, reject) => {
     const tag = document.createElement("script");
-    tag.src = "assets/resources.js";
-    const timer = setTimeout(failed, 60000);
+    tag.src = "assets/" + kind + ".js?v=2";
+    const timer = setTimeout(failed, 180000);
     tag.onload = () => {
       clearTimeout(timer);
       resolve();
     };
     function failed() {
       clearTimeout(timer);
-      resourcesReady = null;
+      resourcesReady[kind] = null;
       tag.remove();
       reject(
         Error(
@@ -53,7 +54,7 @@ function loadResources() {
     tag.onerror = failed;
     document.head.appendChild(tag);
   });
-  return resourcesReady;
+  return resourcesReady[kind];
 }
 async function pdfPages(bytes) {
   if (!pdf) {
@@ -101,7 +102,7 @@ async function readFile(file) {
   const data = await file.arrayBuffer(),
     n = file.name;
   if (!/\.(csv|txt)$/i.test(n)) await ensureVendor();
-  if (/\.(pdf|jpg|jpeg|webp|png)$/i.test(n)) await loadResources();
+  if (/\.pdf$/i.test(n)) await loadResources("pdf");
   if (/\.pdf$/i.test(n)) return pdfPages(data);
   if (/\.(jpg|jpeg|webp|png)$/i.test(n))
     return [{ label: "Фото · OCR", text: await photo(data, false) }];

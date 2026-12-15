@@ -5,7 +5,8 @@ const bytes64 = (s) => {
   for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
   return a;
 };
-function ocrEngine(single = false) {
+async function ocrEngine(single = false) {
+  await loadResources("resources");
   if (single && unitReader) return unitReader;
   if (!ocrPromise || single) {
     const script = URL.createObjectURL(

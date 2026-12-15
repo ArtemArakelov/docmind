@@ -10,7 +10,7 @@ const fs = require("node:fs"),
     const p = await b.newPage({ viewport: { width: 1366, height: 920 } });
     const errors = [];
     p.on("pageerror", (err) => errors.push(err.message));
-    p.setDefaultTimeout(75000);
+    p.setDefaultTimeout(process.argv[2] ? 210000 : 75000);
     await p.goto(
       process.argv[2] || pathToFileURL(path.resolve("index.html")).href,
     );

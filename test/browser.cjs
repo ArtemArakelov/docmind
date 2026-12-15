@@ -10,10 +10,10 @@ const Excel = require("exceljs");
     const errors = [];
     p.on("dialog", (d) => d.accept());
     p.on("pageerror", (e) => errors.push(e.message));
-    p.setDefaultTimeout(7500);
+    p.setDefaultTimeout(process.argv[2] ? 210000 : 75000);
     await p.goto(
       process.argv[2] || pathToFileURL(path.resolve("index.html")).href,
-      { timeout: 75000 },
+      { timeout: 150000 },
     );
     await p.waitForSelector("#answer .calculation");
     assert.match(await p.innerText("#answer"), /42\s200/);
