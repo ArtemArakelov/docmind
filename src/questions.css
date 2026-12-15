@@ -1,0 +1,145 @@
+main section {
+  padding-top: 26px;
+}
+#ask {
+  margin: 16px 0 10px;
+  padding: 8px 8px 8px 16px;
+}
+#ask input {
+  font-size: 16px;
+}
+#ask button {
+  background: #086654;
+  color: #fff;
+  padding-inline: 22px;
+}
+#ask button:hover {
+  background: #134b3e;
+}
+.prompts {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.prompts button {
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #24564e;
+}
+.qaResult {
+  background: #e5f3ed;
+  border: 1px solid #cce4da;
+  border-radius: 16px;
+  padding: 19px 21px;
+  margin-top: 18px;
+  overflow-wrap: anywhere;
+}
+.qaResult.unknown {
+  background: #fff4db;
+  border-color: #ecd9af;
+}
+.qaLabel {
+  letter-spacing: 1.3px;
+  font-size: 12px;
+  text-transform: uppercase;
+  font-weight: 650;
+  color: #386b5a;
+}
+.unknown .qaLabel {
+  color: #8f5706;
+}
+.qaResult h2 {
+  margin: 5px 0;
+  font-size: 22px;
+  letter-spacing: -0.45px;
+}
+.qaResult p {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #475f59;
+  margin: 6px 0;
+}
+.qaRows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.qaRows:empty {
+  display: none;
+}
+.qaRows article {
+  margin-top: 8px;
+  padding: 15px 16px;
+  background: white;
+  border-radius: 12px;
+  min-width: 0;
+}
+.qaName {
+  color: #46675f;
+  font-size: 14px;
+}
+.qaNumber {
+  font-size: 20px;
+  font-weight: 650;
+  margin: 5px 0 9px;
+}
+.qaNumber small {
+  font-weight: 400;
+  font-size: 15px;
+}
+.refLink {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-top: 1px solid #e5eeea;
+  border-radius: 0;
+  text-align: left;
+  padding: 8px 0;
+  line-height: 1.45;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.refLink span {
+  display: inline-block;
+  margin-right: 8px;
+  font-size: 12px;
+  color: #086654;
+  font-weight: 600;
+  background: #e8f4ef;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+.compareTitle {
+  margin: 30px 0 5px;
+  font-size: 23px;
+}
+@media (max-width: 850px) {
+  .qaRows {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .qaResult {
+    padding: 14px;
+  }
+  .qaResult h2 {
+    font-size: 19px;
+  }
+  .qaRows article {
+    padding: 12px;
+  }
+  #ask button {
+    padding: 10px;
+  }
+  #ask input {
+    font-size: 14px;
+  }
+  .prompts button {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  .bottom {
+    margin-top: 0;
+  }
+}

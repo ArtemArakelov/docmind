@@ -15,9 +15,22 @@ const Excel = require("exceljs");
       process.argv[2] || pathToFileURL(path.resolve("index.html")).href,
       { timeout: 75000 },
     );
+    await p.waitForSelector("#answer .calculation");
+    assert.match(await p.innerText("#answer"), /42\s200/);
+    assert.equal(await p.locator(".refLink").count(), 4);
+    if (!process.argv[2]) await p.screenshot({ path: "docs/answer.png" });
+    await p.locator(".refLink").first().click();
+    assert.match(await p.innerText("#target"), /246/);
+    await p.click("#close");
+    await p.locator("[data-ask]").last().click();
+    assert.match(await p.innerText("#answer"), /Недостаточно/);
+    await p.fill("#question", "Какая сумма договора?");
+    await p.click("#ask button");
+    assert.match(await p.innerText("#answer"), /Сумма по документам/);
     await p.click("#diff");
     assert.equal(await p.locator("#result tr").count(), 5);
     await p.click("#edge");
+    assert.match(await p.innerText("#answer"), /отгрузки/);
     assert.equal(await p.locator(".evidenceGrid mark").count(), 2);
     assert.equal(await p.locator("#result tbody tr").count(), 1);
     if (!process.argv[2]) await p.screenshot({ path: "docs/warranty.png" });

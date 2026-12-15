@@ -8,6 +8,7 @@
     rel="stylesheet"
     href="src/insight.css"
   />
+  <link rel="stylesheet" href="src/questions.css" />
   <body>
     <aside>
       <div class="brand">
@@ -53,7 +54,31 @@
         ><button id="export">↓　Экспорт XLSX</button>
       </header>
       <section>
-        <h1>Сравнение условий</h1>
+        <h1>Вопросы по договорам</h1>
+        <div id="qa">
+          <form id="ask">
+            <input
+              id="question"
+              type="text"
+              maxlength="400"
+              required
+              aria-label="Вопрос по документам"
+              placeholder="Например, у кого меньше аванс в рублях?"
+            />
+            <button type="submit">Ответить</button>
+          </form>
+          <div class="prompts">
+            <button data-ask="У кого меньше аванс в рублях?">
+              Аванс в рублях
+            </button>
+            <button data-ask="С какого момента начинается гарантия?">
+              Начало гарантии
+            </button>
+            <button data-ask="Какой адрес склада?">Адрес склада</button>
+          </div>
+          <div id="answer" aria-live="polite"></div>
+        </div>
+        <h2 class="compareTitle">Сравнение условий</h2>
         <p id="subtitle"></p>
         <div id="quick"></div>
         <div id="insight" hidden></div>
@@ -102,6 +127,8 @@
     <script src="src/ocr.js"></script>
     <script src="src/import.js"></script>
     <script src="src/insight.js"></script>
+    <script src="src/questions.js"></script>
+    <script src="src/answers-ui.js"></script>
     <script src="src/app.js"></script>
     <script src="src/export.js"></script>
   </body>

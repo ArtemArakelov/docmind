@@ -63,6 +63,7 @@ function searchHits() {
   );
 }
 function render() {
+  refreshQuestions(docs);
   $("list").innerHTML = docs
     .map(
       (d, i) =>
